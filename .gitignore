@@ -1,0 +1,15 @@
+# Secrets — never commit a real token
+.env
+.env.local
+
+# Node
+node_modules/
+
+# Logs / OS cruft
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

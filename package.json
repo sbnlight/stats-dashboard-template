@@ -1,0 +1,17 @@
+{
+  "name": "github-repo-stats-dashboard",
+  "version": "1.0.0",
+  "description": "Daily-archived GitHub traffic (clones/views/uniques) for all your public repos, beyond the 14-day limit, shown as interactive line charts on GitHub Pages. Reusable via 'Use this template'.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "archive": "node scripts/archive.mjs",
+    "mock": "node scripts/gen-mock-data.mjs",
+    "test": "node scripts/test-merge.mjs",
+    "serve": "python -m http.server 8000"
+  }
+}

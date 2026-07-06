@@ -1,0 +1,57 @@
+name: Archive traffic
+
+# Daily archiver: enumerates your public repos, fetches each repo's 14-day
+# clones/views window, and UPSERTS it by date into data/ — accumulating history
+# past GitHub's 14-day retention. Runs on a schedule and on-demand.
+#
+# Change the frequency by editing the cron below (it CANNOT be read from
+# config.json — GitHub requires the schedule to be literal here). Default: daily
+# at 23:00 UTC.
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch: {}
+
+# Don't let a manual run race a scheduled run on the same data/ commit.
+concurrency:
+  group: archive-traffic
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Check out (and later push) using the PAT, NOT the default GITHUB_TOKEN.
+          # A push made with GITHUB_TOKEN does NOT trigger other workflows, so the
+          # Pages deploy would never fire. A classic PAT with `public_repo` can push
+          # to your public repos, so the data commit triggers "Deploy Pages".
+          token: ${{ secrets.TRAFFIC_TOKEN }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Archive traffic (enumerate → fetch → upsert-merge)
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: node scripts/archive.mjs
+
+      - name: Commit & push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(data): update traffic archive ($(date -u +%Y-%m-%d))"
+            git push
+          fi

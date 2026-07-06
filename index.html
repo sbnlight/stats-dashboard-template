@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Traffic Dashboard</title>
+    <meta name="description" content="Daily-archived GitHub traffic (clones, views, unique visitors) beyond the 14-day limit." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%232a78d6'/%3E%3Cpath d='M3 11l3-3 2 2 4-4.5' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <!-- Resolve theme before first paint (no flash). "auto" follows the system. -->
+    <script>
+      (function () {
+        try {
+          var c = localStorage.getItem("theme-choice") || "auto";
+          var dark = c === "dark" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <div class="boot" id="boot">
+        <div class="spinner"></div>
+        <div>Loading dashboard…</div>
+      </div>
+    </div>
+
+    <!-- App shell is injected/enabled after data loads; kept in the source for clarity. -->
+    <template id="app-template">
+      <header class="app-header">
+        <div class="titles">
+          <h1 id="site-title">GitHub Traffic Dashboard</h1>
+          <p class="subtitle">Daily-archived clones &amp; views — accumulated past GitHub's 14-day window.</p>
+        </div>
+        <div class="header-actions">
+          <div class="seg" id="theme-toggle" role="group" aria-label="Color theme">
+            <button type="button" data-theme-choice="auto" title="Follow system">Auto</button>
+            <button type="button" data-theme-choice="light" title="Light">Light</button>
+            <button type="button" data-theme-choice="dark" title="Dark">Dark</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="controls" aria-label="Filters">
+        <div class="control">
+          <span class="control-label">Metric</span>
+          <div class="seg" id="metric-control" role="group" aria-label="Metric"></div>
+        </div>
+
+        <div class="control range-control">
+          <span class="control-label">Range</span>
+          <label class="date-field">From <input type="date" id="from" /></label>
+          <label class="date-field">To <input type="date" id="to" /></label>
+          <div class="presets" id="presets" role="group" aria-label="Quick ranges">
+            <button class="btn" type="button" data-days="7">7d</button>
+            <button class="btn" type="button" data-days="30">30d</button>
+            <button class="btn" type="button" data-days="90">90d</button>
+            <button class="btn" type="button" data-days="all">All</button>
+          </div>
+          <button class="btn" type="button" id="reset" title="Reset the date range to the default">⟳ Reset</button>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="control">
+          <button class="btn" type="button" id="toggle-table" aria-pressed="false">⌗ Table</button>
+        </div>
+      </section>
+
+      <div class="layout" id="layout">
+        <aside class="sidebar" id="sidebar" aria-label="Repositories">
+          <div class="sidebar-resize" id="sidebar-resize" title="Drag to resize · double-click to reset" aria-hidden="true"></div>
+          <div class="sidebar-header">
+            <span>Repositories</span>
+            <span class="count" id="repo-count"></span>
+          </div>
+          <input class="repo-search" id="repo-search" type="search" placeholder="Filter repositories…" aria-label="Filter repositories" />
+          <div class="picker-actions">
+            <button class="link" type="button" id="select-none">Clear</button>
+            <button class="link" type="button" id="select-top" title="Select the 5 repositories with the most of the current metric">Top 5</button>
+          </div>
+          <div class="repo-list" id="repo-list" role="group" aria-label="Repository selection"></div>
+          <p class="note" id="color-note" hidden></p>
+        </aside>
+
+        <main class="content">
+          <div class="kpi-row" id="kpi-row"></div>
+
+          <section class="chart-card">
+            <div class="chart-head">
+              <h2 id="chart-title">Views</h2>
+              <div class="chart-sub" id="chart-sub"></div>
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <canvas id="chart" role="img" aria-label="Traffic line chart"></canvas>
+              <div class="chart-overlay" id="chart-overlay" aria-live="polite"></div>
+            </div>
+            <div class="legend" id="legend" role="group" aria-label="Chart series legend"></div>
+          </section>
+
+          <section class="table-card" id="table-card" hidden aria-label="Data table">
+            <div class="table-scroll">
+              <table id="data-table"></table>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <footer class="app-footer">
+        <span id="footer-generated">—</span>
+        <span>Built with the <a href="https://github.com/" target="_blank" rel="noopener" id="footer-repo-link">GitHub Traffic Dashboard</a> template · default: public repos only</span>
+      </footer>
+    </template>
+
+    <!-- Vendored libraries (no CDN, CSP-safe). Order matters: Chart, then adapter+plugin, then app. -->
+    <script src="vendor/chart.umd.js"></script>
+    <script src="vendor/chartjs-adapter-date-fns.bundle.js"></script>
+    <script src="vendor/chartjs-plugin-zoom.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

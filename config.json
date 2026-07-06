@@ -1,0 +1,9 @@
+{
+  "affiliations": ["owner", "collaborator", "organization_member"],
+  "include_private": false,
+  "include_archived": true,
+  "include_forks": true,
+  "site_title": "My GitHub Traffic Dashboard",
+  "default_metric": "views",
+  "default_range_days": 90
+}
